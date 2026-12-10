@@ -36,7 +36,7 @@ GitHub Pages（https://chiffonoff.github.io）で公開しています。リポ�
 - 消したもの（戻さない）：トップの「NOW SHOWING／作品タイトル」、トップのボタン下の日本語説明、各見出し右の日本語（わたしについて／作品／おたより）、ツールカードの説明欄と「何作品に使用」、ABOUT の TEAM WORKS と STAGE、作品サムネイル上の半透明の作品名
 
 ### 外部サービス
-- お問い合わせ：FormSubmit（送り先は script.js の CONTACT_TO）。CONTACT_TO は Gmail アドレスではなく FormSubmit のランダム文字列（2026-12-10 に差し替え。アドレスをソースに出さないため）。有効化は送信元のサイトごとに1回必要。localhost:8123 は有効化済み。chiffonoff.github.io も 2026-12-10 に有効化メールを処理した
+- お問い合わせ：FormSubmit（送り先は script.js の CONTACT_TO）。CONTACT_TO は Gmail アドレスではなく FormSubmit のランダム文字列（2026-12-10 に差し替え。アドレスをソースに出さないため）。有効化は送信元のサイトごとに1回必要。localhost:8123 は有効化済み。chiffonoff.github.io も有効化済みで、公開ページからの送信が Gmail に届くのを 2026-12-10 に確認
 - 安全対策：フォームにボットよけの見えない欄（_honey）。three.js などCDNのスクリプトには integrity（改ざんチェック）付き。CDNのバージョンを変えるときは integrity も作り直す。CLAUDE.md と tools/ は _config.yml で公開サイトから外している（GitHub のリポジトリでは見える）
 - 閲覧数：GoatCounter（https://shek.goatcounter.com）。index.html と main.html の head に計測コードあり。localhost では数えない
 
@@ -50,4 +50,4 @@ GitHub Pages（https://chiffonoff.github.io）で公開しています。リポ�
 - 作り直すとき：`"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b <○○_Rigged.blend> --python tools/bake_web.py -- models/<名前>.glb 1024`
 
 ### 残っていること
-- 公開ページ（chiffonoff.github.io）から送って、本文が https://chiffonoff.github.io/... の「HPからのおたより」が Gmail に届くか確認する
+- なし（2026-12-10 時点）
