@@ -37,6 +37,7 @@ GitHub Pages（https://chiffonoff.github.io）で公開しています。リポ�
 
 ### 外部サービス
 - お問い合わせ：FormSubmit（送り先は script.js の CONTACT_TO）。有効化は送信元のサイトごとに1回必要。localhost:8123 は有効化済み。chiffonoff.github.io からはまだ（公開ページから1回送ると有効化メールが届く）
+- 安全対策：フォームにボットよけの見えない欄（_honey）。three.js などCDNのスクリプトには integrity（改ざんチェック）付き。CDNのバージョンを変えるときは integrity も作り直す。CLAUDE.md と tools/ は _config.yml で公開サイトから外している（GitHub のリポジトリでは見える）
 - 閲覧数：GoatCounter（https://shek.goatcounter.com）。index.html と main.html の head に計測コードあり。localhost では数えない
 
 ### 3Dモデルの作り方（2026-12-10 に8体とも作成済み）

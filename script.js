@@ -374,6 +374,8 @@ if ($('sns')) {
 if ($('cform')) $('cform').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, st = $('status'), d = Object.fromEntries(new FormData(f));
+  /* 見えない欄（_honey）が埋まっていたらボットなので、送ったふりをして何もしない */
+  if (d._honey) { st.textContent = '送信しました。ありがとうございます！'; f.reset(); return; }
   if (!d.name || !d.email || !d.message) { st.textContent = 'お名前・メールアドレス・メッセージをすべて入力してください。'; return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { st.textContent = 'メールアドレスの形を確認してください。'; return; }
   st.textContent = '送信中…';
@@ -512,10 +514,12 @@ diffuseColor.rgb = rc * rBase; totalEmissiveRadiance = rc * rE;`);
   /* 金属に映り込ませる部屋の環境。読めなくてもモデルは出る */
   const env = document.createElement('script');
   env.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js';
+  env.integrity = 'sha384-UpJYDNQ/8wDmBlzh4lZ9VMbunag9yRAOGFiBWYVaf6/FCnrwc9qlto25EZVLhpph'; env.crossOrigin = 'anonymous'; /* 外部ファイルが書き換えられていたら読まない */
   env.onload = () => { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), .04).texture; pm.dispose(); };
   document.head.appendChild(env);
   const s = document.createElement('script');
   s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+  s.integrity = 'sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E'; s.crossOrigin = 'anonymous';
   s.onload = () => {
     const loader = new THREE.GLTFLoader();
     /* THE TINKER の8体。最初はランダム、◀▶で切り替え。最初の1体が読めなければ model.glb（YUDY）、次に model.txt（base64） */

@@ -162,6 +162,7 @@ body.loading{overflow:hidden}
 .form .full{grid-column:1/-1}
 .form input,.form textarea{font:16px/1.6 var(--body);padding:12px 14px;border:2px solid var(--cream);background:color-mix(in srgb,var(--cream) 6%,transparent);color:var(--cream);border-radius:0}
 .form textarea{min-height:160px;resize:vertical}
+.form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .form input:focus,.form textarea:focus{outline:none;border-color:var(--red);background:color-mix(in srgb,var(--cream) 12%,transparent)}
 .send{justify-self:start;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 28px;background:var(--red);color:var(--cream);border:0;font:22px/1 var(--disp);letter-spacing:.08em;cursor:pointer;transform:skewX(-10deg);box-shadow:6px 6px 0 var(--ink)}
 .send:hover{transform:skewX(-10deg) translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}

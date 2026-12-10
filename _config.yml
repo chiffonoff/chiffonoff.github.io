@@ -1,0 +1,4 @@
+# GitHub Pages（Jekyll）で公開しないファイル。リポジトリには残る
+exclude:
+  - CLAUDE.md
+  - tools/
