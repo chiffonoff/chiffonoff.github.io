@@ -385,7 +385,11 @@ if ($('cform')) $('cform').addEventListener('submit', async e => {
     /* FormSubmit は「まだ有効化されていない」ときも 200 を返すので、中身の success も見る */
     if (!r.ok || String(j.success) === 'false') throw new Error(j.message || r.status);
     st.textContent = '送信しました。ありがとうございます！'; f.reset();
-  } catch (err) { st.textContent = '送信できませんでした。時間をおいてもう一度お試しください。'; }
+  } catch (err) {
+    console.warn('FormSubmit:', err.message);
+    /* 公開サイトから初めて送ったときは「有効化が必要」と返る（有効化メールは送られている） */
+    st.textContent = /activat/i.test(err.message) ? 'まだフォームが有効化されていません。サイトの持ち主に有効化メールが届いています。' : '送信できませんでした。時間をおいてもう一度お試しください。';
+  }
 });
 
 /* ---- loading (top page only, once per visit) ---- */
