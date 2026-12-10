@@ -17,7 +17,7 @@ GitHub Pages（https://chiffonoff.github.io）で公開しています。リポ�
 - main.html：ABOUT・WORKS・CONTACT を1ページにまとめたもの
 - style.css / script.js：2ページ共通。作品データ（WORKS）、ツールカード（ITEMS）、送り先（CONTACT_TO）、SNSリンク（SNS）は script.js の先頭近く
 - transition.js：ページ移動の演出
-- models/：パッケージの中の3Dモデル。THE TINKER の8体（4ngel・amber・charoa・chura・lunny・opside・raz・yudy の .glb）。トップを開くたびに1体をランダムで出し、パッケージのキャラ名もそれに合わせる（script.js の CHARS）
+- models/：パッケージの中の3Dモデル。THE TINKER の8体（4ngel・amber・charoa・chura・lunny・opside・raz・yudy の .glb）。トップを開くたびに1体をランダムで出し、パッケージのキャラ名もそれに合わせる。パッケージの下の◀▶で切り替えられる（script.js の CHARS）。キャラは正面向きで立たせ、ドラッグで回すと離したあと正面に戻る
 - model.glb：models/ が読めなかったときの予備（旧 YUDY、色が欠けている版）。file:// で開くと fetch できず表示されないので、確認はローカルサーバー（python3 -m http.server 8123）で
 - tools/bake_web.py：3Dモデルの書き出しスクリプト（下の「3Dモデルの作り方」）
 - img/：作品画像（webp）。作品データの 'images/xxx.jpg' は自動で img/xxx.webp に読み替えている
