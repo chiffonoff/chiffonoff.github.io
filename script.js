@@ -462,6 +462,11 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 /* ---- 3D toy box ---- */
+/* トップのパッケージに出すキャラ（models/<file>.glb） */
+const TINKER = [
+  { name: 'LUNNY', file: 'lunny' }, { name: 'YUDY', file: 'yudy' }, { name: 'AMBER', file: 'amber' }, { name: 'CHAROA', file: 'charoa' },
+  { name: 'CHURA', file: 'chura' }, { name: '4NGEL', file: '4ngel' }, { name: 'OPSIDE', file: 'opside' }, { name: 'RAZ', file: 'raz' }
+];
 (function () {
   const canvas = $('three'), box = $('bubble');
   if (!canvas) return;
@@ -485,8 +490,13 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
   s.onload = () => {
     const loader = new THREE.GLTFLoader();
-    /* model.glb を優先し、なければ model.txt（base64）を読む */
-    fetch('model.glb').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    /* THE TINKER の8体から1体をランダムに。読めなければ model.glb（YUDY）、それもなければ model.txt（base64） */
+    const pick = TINKER[Math.floor(Math.random() * TINKER.length)];
+    const nameEl = document.querySelector('.hero-pack .ph1 b'), setName = n => { if (nameEl) nameEl.textContent = n; };
+    const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); });
+    setName(pick.name);
+    get('models/' + pick.file + '.glb')
+      .catch(() => { setName('YUDY'); return get('model.glb'); })
       .catch(() => fetch('model.txt').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(b64 => { const bin = atob(b64.trim()), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); return u.buffer; }))
       .then(buf => loader.parse(buf, '', onLoad, err => { console.warn(err); fallback(); }))
       .catch(err => { console.warn(err); fallback(); });

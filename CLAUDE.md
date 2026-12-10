@@ -42,5 +42,12 @@ GitHub Pages（https://chiffonoff.github.io）で公開しています。リポ�
   - 元の .blend は絶対に上書きしない。ベイク用は別名のコピー（例：○○_web.blend）を作ってそこで作業し、元のノードはあとから触れるように残す
   - 書き出した glb はこのリポジトリの models/ に置く。トップを開くたびに8体から1体をランダムで表示し、パッケージのキャラ名（今は「YUDY」固定）も表示中のキャラに合わせる。読み込めなかったときは今の model.glb を出す
   - Blender はコマンドラインから動かせる（blender -b ファイル.blend --python スクリプト.py）。書き出し後はローカルサーバーで表示と色を確認してから push
+  - 【2026-12-10 済】サイト側：script.js の TINKER（8体の名前とファイル名）から開くたびに1体選び、models/<file>.glb を読む。キャラ名も切り替わる。読めなければ model.glb と「YUDY」に戻る（models/ が空の今はいつも YUDY）
+  - 【2026-12-10 済】ベイク用スクリプト tools/bake_export.py（ダミーのリグ付きモデルで動作確認済み。本物の .blend ではまだ）
+    - 使い方：blender -b 元の.blend --python tools/bake_export.py -- --out models/yudy.glb
+    - 元の .blend は開くだけ。同じフォルダに ○○_web.blend（元ノードはつながずに残す）と ○○_web_bake.png を作る
+    - サイトの three.js (r128) は2番目の UV を使えないので、glb はベイク用 UV（BakeUV）だけで書き出す。今の model.glb の色が崩れている原因の一つもこれ
+    - 「注意：色の元が見つからず」と出たマテリアルは、ノードグループ等でたどれなかったもの。見た目を確認して必要ならスクリプトを直す
+  - 次：デスクトップで8体ぶん実行 → ローカルサーバーで色を確認 → models/ を push
 - 公開ページのフォームの有効化（上記）
 - 必要なら CONTACT_TO を FormSubmit のランダムな文字列に差し替えて、アドレスをソースから隠す（まだ私が決めていない）
