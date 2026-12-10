@@ -1,6 +1,29 @@
+/* ===== キャラごとの配色 =====
+   [メイン, 暗い色, 明るい色]。YUDY は style.css の元の色そのまま。
+   トップは開くたびにランダム（◀▶で変更）、main.html は最後に選んだキャラの色 */
+window.TINKER = (() => {
+  const T = { '4ngel': ['#6e6a74', '#2a282e', '#f2f0f3'], amber: ['#ea9a1f', '#3e2a14', '#f8efe2'], charoa: ['#7a2fd0', '#261a3a', '#f0eaf7'],
+    chura: ['#d2307e', '#3e1a2c', '#f8e9f0'], lunny: ['#6cbd2b', '#1e2e14', '#eef4e5'], opside: ['#1e6e4a', '#13261d', '#e7f2ec'],
+    raz: ['#2e4ed0', '#1b2140', '#e8ebf8'], yudy: null };
+  const names = Object.keys(T), st = document.documentElement.style;
+  const set = n => {
+    if (!(n in T)) n = 'yudy';
+    const c = T[n], v = c && { '--red': c[0], '--maroon': c[1], '--cream': c[2], '--red-d': `color-mix(in srgb,${c[0]} 86%,#000)`,
+      '--ink': `color-mix(in srgb,${c[1]} 80%,#000)`, '--cream2': `color-mix(in srgb,${c[2]} 92%,${c[1]})`, '--mute': `color-mix(in srgb,${c[1]} 75%,${c[2]})` };
+    ['--red', '--maroon', '--cream', '--red-d', '--ink', '--cream2', '--mute'].forEach(k => v ? st.setProperty(k, v[k]) : st.removeProperty(k));
+    try { localStorage.setItem('tinker', n); } catch (e) {}
+    tk.cur = n; document.dispatchEvent(new CustomEvent('tinker', { detail: n }));
+  };
+  const color = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+  const tk = { names, set, color, cur: 'yudy' };
+  let saved = null; try { saved = localStorage.getItem('tinker'); } catch (e) {}
+  set(/main.html$/.test(location.pathname) ? saved : names[Math.floor(Math.random() * names.length)]);
+  return tk;
+})();
+
 /* ===== ページ遷移の演出（A: 斜めワイプ / B: 網点 / C: 方眼マス） ===== */
 window.PageFx = (() => {
-  const RED = '#c32f35', MAROON = '#3f2327', CREAM = '#f4eae7';
+  const RED = 'var(--red)', MAROON = 'var(--maroon)', CREAM = 'var(--cream)';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const css = `
 #pfx{position:fixed;inset:0;z-index:200;pointer-events:none;overflow:hidden}
@@ -60,7 +83,7 @@ window.PageFx = (() => {
   const G = 26;
   const dotsDraw = (p, ox, oy) => {
     const W = innerWidth, H = innerHeight, far = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy)) + 40;
-    ctx.clearRect(0, 0, W, H); ctx.fillStyle = RED;
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = TINKER.color('--red');
     const front = p * (far + 260);
     for (let y = 0; y <= H + G; y += G) for (let x = (y / G) % 2 ? G / 2 : 0; x <= W + G; x += G) {
       const k = Math.max(0, Math.min(1, (front - Math.hypot(x - ox, y - oy)) / 260));
@@ -83,12 +106,12 @@ window.PageFx = (() => {
     order = []; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) order.push({ i, j, t: (i / cols) * .55 + Math.random() * .45 });
   };
   const gridDraw = (p, flip) => {
-    const W = innerWidth, H = innerHeight; ctx.clearRect(0, 0, W, H);
+    const W = innerWidth, H = innerHeight, red = TINKER.color('--red'), maroon = TINKER.color('--maroon'); ctx.clearRect(0, 0, W, H);
     order.forEach(c => {
       const local = Math.max(0, Math.min(1, (p - c.t * .75) / .25)), k = flip ? 1 - local : local;
       if (k <= 0) return;
       const s = C * k, x = c.i * C + (C - s) / 2, y = c.j * C + (C - s) / 2;
-      ctx.fillStyle = (c.i + c.j) % 7 === 0 ? MAROON : RED; ctx.fillRect(x, y, s + .5, s + .5);
+      ctx.fillStyle = (c.i + c.j) % 7 === 0 ? maroon : red; ctx.fillRect(x, y, s + .5, s + .5);
     });
   };
   const gridOut = async () => { canvas(); gridPrep(); root.className = 'on'; await frames(700, p => gridDraw(p, false)); };

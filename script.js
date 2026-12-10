@@ -232,11 +232,12 @@ if ($('dots')) {
   hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
   hero.addEventListener('pointerleave', () => { mx = my = -9999; });
   new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(hero);
+  let dotC; const tint = () => { dotC = `color-mix(in srgb,${TINKER.color('--cream')} 75%,transparent)`; }; tint(); document.addEventListener('tinker', tint);
   const draw = now => {
     requestAnimationFrame(draw);
     if (!vis) return;
     const t = now / 1000; sx += (mx - sx) * .18; sy += (my - sy) * .18;
-    ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(244,234,231,.75)';
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = dotC;
     for (let y = 24; y < H; y += 24) for (let x = 24; x < W; x += 24) {
       let r = Math.max(0, 1 - Math.hypot(x - sx, y - sy) / 220) * 8;
       /* ゆらゆら波打つ網点は赤い部分だけ。写真の上はマウスの周りだけ膨らむ */
@@ -474,7 +475,9 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   const camera = new THREE.PerspectiveCamera(30, W() / H(), .1, 100); camera.position.set(0, .25, 7.2); camera.lookAt(0, 0, 0);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xf0c9c6, .5));
   const key = new THREE.DirectionalLight(0xffffff, 1.2); key.position.set(3, 5, 6); scene.add(key);
+  /* 縁の光はキャラの配色のメイン色 */
   const rim = new THREE.DirectionalLight(0xff3a44, 2.2); rim.position.set(-5, 2, -4); scene.add(rim);
+  const rimTint = () => rim.color.set(TINKER.color('--red')); rimTint(); document.addEventListener('tinker', rimTint);
   const rim2 = new THREE.DirectionalLight(0xffd0c8, 1.0); rim2.position.set(5, -1, -3); scene.add(rim2);
   const pivot = new THREE.Group(); scene.add(pivot);
   let mixer = null;
@@ -504,7 +507,7 @@ diffuseColor.rgb = rc * rBase; totalEmissiveRadiance = rc * rE;`);
   };
   let model = null;
   const prep = g => { const m = g.scene; if (!m.userData.ready) { m.traverse(o => { if (o.material && o.material.userData.tinker_ramp) ramp(o.material); }); fit(m); m.userData.ready = true; } return g; };
-  const onLoad = g => { const m = prep(g).scene; if (model) pivot.remove(model); model = m; pivot.add(m); rotY = 0; vel = 0; mixer = null; if (g.animations && g.animations.length) { mixer = new THREE.AnimationMixer(m); g.animations.forEach(a => mixer.clipAction(a).play()); } box.classList.add('loaded'); };
+  const onLoad = g => { const m = prep(g).scene; if (model) pivot.remove(model); model = m; pivot.add(m); mixer = null; if (g.animations && g.animations.length) { mixer = new THREE.AnimationMixer(m); g.animations.forEach(a => mixer.clipAction(a).play()); } box.classList.add('loaded'); };
   const fallback = () => { const geo = new THREE.IcosahedronGeometry(1.1, 1), g = new THREE.Group(); g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xc32f35, metalness: .3, roughness: .35 }))); g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x3f2327, wireframe: true, transparent: true, opacity: .3 }))); pivot.add(g); box.classList.add('loaded'); };
   /* 金属に映り込ませる部屋の環境。読めなくてもモデルは出る */
   const env = document.createElement('script');
@@ -520,41 +523,43 @@ diffuseColor.rgb = rc * rBase; totalEmissiveRadiance = rc * rE;`);
     const nameEl = document.querySelector('.ph1 b'), numEl = $('selN'), cache = {};
     const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
     const parse = buf => new Promise((res, rej) => loader.parse(buf, '', res, rej));
-    let cur = Math.floor(Math.random() * CHARS.length), shown = -1, token = 0;
+    let cur = Math.max(0, CHARS.indexOf(TINKER.cur)), shown = -1, token = 0;
     const label = i => { if (nameEl) nameEl.textContent = CHARS[i].toUpperCase(); if (numEl) numEl.textContent = (i + 1) + ' / ' + CHARS.length; };
     const show = i => {
       cur = (i + CHARS.length) % CHARS.length; const my = ++token, n = CHARS[cur];
-      label(cur); box.classList.remove('loaded');
+      label(cur); TINKER.set(n); box.classList.remove('loaded');
       return (cache[n] = cache[n] || get('models/' + n + '.glb').then(parse))
         .then(g => { if (my === token) { onLoad(g); shown = cur; } })
-        .catch(e => { delete cache[n]; if (my === token && shown >= 0) { cur = shown; label(cur); box.classList.add('loaded'); } throw e; });
+        .catch(e => { delete cache[n]; if (my === token && shown >= 0) { cur = shown; label(cur); TINKER.set(CHARS[cur]); box.classList.add('loaded'); } throw e; });
     };
     document.querySelectorAll('.sel button').forEach(b => b.addEventListener('click', () => show(cur + +b.dataset.d).catch(err => console.warn(err))));
     show(cur).then(() => null)
-      .catch(() => { if (nameEl) nameEl.textContent = 'YUDY'; return get('model.glb'); })
+      .catch(() => { if (nameEl) nameEl.textContent = 'YUDY'; TINKER.set('yudy'); return get('model.glb'); })
       .catch(() => fetch('model.txt').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(b64 => { const bin = atob(b64.trim()), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); return u.buffer; }))
       .then(buf => buf && loader.parse(buf, '', onLoad, err => { console.warn(err); fallback(); }))
       .catch(err => { console.warn(err); fallback(); });
   };
   s.onerror = fallback; document.head.appendChild(s);
-  /* 正面向きで立たせる。ドラッグで回せて、離すと正面に戻る */
-  let dragging = false, lastX = 0, vel = 0, rotY = 0, vis = false;
-  const down = x => { dragging = true; lastX = x; vel = 0; box.classList.add('grab'); };
+  let dragging = false, lastX = 0, vel = 0, rotY = -.4, auto = true, vis = false;
+  const tilt = { x: 0, y: 0 }, target = { x: 0, y: 0 };
+  const down = x => { dragging = true; lastX = x; vel = 0; auto = false; box.classList.add('grab'); };
   const move = x => { if (!dragging) return; vel = (x - lastX) * .008; rotY += vel; lastX = x; };
   const up = () => { if (!dragging) return; dragging = false; box.classList.remove('grab'); };
   canvas.addEventListener('mousedown', e => down(e.clientX));
-  addEventListener('mousemove', e => move(e.clientX));
+  addEventListener('mousemove', e => { move(e.clientX); target.x = (e.clientY / innerHeight - .5) * .25; target.y = (e.clientX / innerWidth - .5) * .35; });
   addEventListener('mouseup', up);
   canvas.addEventListener('touchstart', e => down(e.touches[0].clientX), { passive: true });
   canvas.addEventListener('touchmove', e => move(e.touches[0].clientX), { passive: true });
   canvas.addEventListener('touchend', up);
-    new IntersectionObserver(e => vis = e[0].isIntersecting).observe(box);
+  canvas.addEventListener('dblclick', () => { rotY = -.4; vel = 0; auto = true; });
+  new IntersectionObserver(e => vis = e[0].isIntersecting).observe(box);
   const clock = new THREE.Clock();
   (function loop() {
     requestAnimationFrame(loop);
     const dt = clock.getDelta(), t = clock.elapsedTime; if (!vis) return;
-    if (!dragging) { vel *= .9; rotY += vel; if (Math.abs(vel) < .002) rotY += (Math.round(rotY / (2 * Math.PI)) * 2 * Math.PI - rotY) * .08; }
-    pivot.rotation.set(0, rotY, 0); pivot.position.y = reduce ? 0 : Math.sin(t * 1.1) * .06;
+    if (!dragging) { if (auto) rotY += reduce ? 0 : .006; else { vel *= .94; rotY += vel; if (Math.abs(vel) < .0004) auto = true; } }
+    tilt.x += (target.x - tilt.x) * .05; tilt.y += (target.y - tilt.y) * .05;
+    pivot.rotation.set(tilt.x, rotY + tilt.y, 0); pivot.position.y = reduce ? 0 : Math.sin(t * 1.1) * .06;
     if (mixer) mixer.update(dt);
     renderer.render(scene, camera);
   })();
