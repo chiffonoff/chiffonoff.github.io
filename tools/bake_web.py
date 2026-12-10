@@ -46,7 +46,7 @@ for im in bpy.data.images:
 # ---- collect visible, rendered, material-bearing objects as posed meshes ----
 dg = bpy.context.evaluated_depsgraph_get()
 coll = bpy.data.collections.new("WEB_BAKE"); bpy.context.scene.collection.children.link(coll)
-prep = {}
+prep, metal_src = {}, {}
 def prep_mat(m):
     if m is None:
         return None
@@ -56,6 +56,8 @@ def prep_mat(m):
     nt = c.node_tree
     for n in list(nt.nodes):
         if n.type == 'BSDF_PRINCIPLED':
+            s = n.inputs["Metallic"]  # remember the metallic source for the metal bake (first BSDF wins)
+            metal_src.setdefault(c, (s.links[0].from_socket if s.links else None, s.default_value))
             for name, v in (("Metallic", 0.0), ("Transmission Weight", 0.0), ("Alpha", 1.0)):
                 s = n.inputs.get(name)
                 if s:
@@ -125,9 +127,41 @@ bake(col, type='DIFFUSE', pass_filter={'COLOR'})
 bake(emi, type='EMIT')
 emi_px = emi.pixels[:]
 has_emi = max(emi_px[i] for i in range(0, len(emi_px), 4 * 7)) > 0.02
-for img in (col, emi):
+
+# roughness + metallic -> one glTF metallicRoughness image (G = roughness, B = metallic)
+import numpy as np
+rgh = bpy.data.images.new(char + "_rgh", SIZE, SIZE); met = bpy.data.images.new(char + "_met", SIZE, SIZE)
+for img in (rgh, met):
+    img.colorspace_settings.name = 'Non-Color'
+bake(rgh, type='ROUGHNESS')
+for m, (src_sock, val) in metal_src.items():  # metallic isn't a bake type: route it through emission
+    nt = m.node_tree
+    out = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output), None)
+    if not out:
+        continue
+    e = nt.nodes.new("ShaderNodeEmission"); e.inputs["Strength"].default_value = 1.0
+    if src_sock:
+        nt.links.new(src_sock, e.inputs["Color"])
+    else:
+        e.inputs["Color"].default_value = (val, val, val, 1)
+    nt.links.new(e.outputs[0], out.inputs["Surface"])
+for m in targets:
+    if m not in metal_src:  # no principled BSDF (pure emission eyes etc.): not metal
+        out = next((n for n in m.node_tree.nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output), None)
+        if out:
+            for l in list(out.inputs["Surface"].links): m.node_tree.links.remove(l)
+bake(met, type='EMIT')
+px = lambda im: np.array(im.pixels[:], dtype=np.float32).reshape(-1, 4)
+r, mt = px(rgh), px(met)
+orm = np.ones_like(r); orm[:, 1] = r[:, 0]; orm[:, 2] = np.clip(mt[:, 0], 0, 1)
+has_met = float(orm[:, 2].max()) > 0.05
+ormi = bpy.data.images.new(char + "_orm", SIZE, SIZE); ormi.colorspace_settings.name = 'Non-Color'
+ormi.pixels.foreach_set(orm.ravel())
+for img in (col, emi, ormi):
     img.pack()
-print("EMISSIVE", has_emi)
+for img in (rgh, met):
+    bpy.data.images.remove(img)
+print("EMISSIVE", has_emi, "METAL", has_met)
 
 # ---- final glTF-friendly material ----
 fm = bpy.data.materials.new(char + "_web")
@@ -136,8 +170,11 @@ nt = fm.node_tree
 b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
 tc = nt.nodes.new("ShaderNodeTexImage"); tc.image = col
 nt.links.new(tc.outputs["Color"], b.inputs["Base Color"])
-b.inputs["Metallic"].default_value = 0.0
-b.inputs["Roughness"].default_value = 0.55
+to = nt.nodes.new("ShaderNodeTexImage"); to.image = ormi
+sep = nt.nodes.new("ShaderNodeSeparateColor")
+nt.links.new(to.outputs["Color"], sep.inputs[0])
+nt.links.new(sep.outputs[1], b.inputs["Roughness"])
+nt.links.new(sep.outputs[2], b.inputs["Metallic"])
 if has_emi:
     te = nt.nodes.new("ShaderNodeTexImage"); te.image = emi
     nt.links.new(te.outputs["Color"], b.inputs["Emission Color"])

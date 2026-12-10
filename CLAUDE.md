@@ -40,8 +40,9 @@ GitHub Pages（https://chiffonoff.github.io）で公開しています。リポ�
 ### 3Dモデルの作り方（2026-12-10 に8体とも作成済み）
 - 元データ：デスクトップの C:\Users\Admin\Documents\卓展2026\Takuten2026_TheTinker_AllCaracters_Rigged_v2\Takuten2026_TheTinker_AllCaracters_Rigged_v2\Character の ○○_Rigged.blend（テクスチャは .blend に埋め込み済み）
 - 元の .blend は絶対に上書きしない。スクリプトは開いた直後に同じフォルダへ ○○_web.blend として別名保存し、以降はそちらだけ保存する。元のマテリアルも _web.blend の中に手つかずで残る
-- やっていること：見えている部品をポーズ・モディファイア適用済みで1つにまとめ、新しいUVを作り、Cycles で色（ディフューズの色）と発光を 1024px の画像にベイク → JPEG 入りの glb に書き出し（リグ・アニメなし、Tポーズ）
-- レイヤーウェイト（見る角度で色が変わる）はベイクできないので、Facing=0.4 / Fresnel=0.3 の固定値で近い色にしている。金属は Web では黒くなるので金属度 0 にしている
+- やっていること：見えている部品をポーズ・モディファイア適用済みで1つにまとめ、新しいUVを作り、Cycles で色（ディフューズの色）・発光・粗さ・金属度を 1024px の画像にベイク → JPEG 入りの glb に書き出し（リグ・アニメなし、Tポーズ）
+- レイヤーウェイト（見る角度で色が変わる）はベイクできないので、Facing=0.4 / Fresnel=0.3 の固定値で近い色にしている
+- 金属度と粗さもベイクして glb に入れている（1枚の画像：G=粗さ、B=金属度）。金属は周りが映らないと黒くなるので、トップの3D表示に部屋の映り込み（three.js の RoomEnvironment）を入れてある
 - 作り直すとき：`"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b <○○_Rigged.blend> --python tools/bake_web.py -- models/<名前>.glb 1024`
 
 ### 残っていること

@@ -469,11 +469,11 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   const W = () => Math.max(1, box.clientWidth), H = () => Math.max(1, box.clientHeight);
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W(), H(), false);
-  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, W() / H(), .1, 100); camera.position.set(0, .25, 7.2); camera.lookAt(0, 0, 0);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xf0c9c6, .9));
-  const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(3, 5, 6); scene.add(key);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xf0c9c6, .5));
+  const key = new THREE.DirectionalLight(0xffffff, 1.2); key.position.set(3, 5, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0xff3a44, 2.2); rim.position.set(-5, 2, -4); scene.add(rim);
   const rim2 = new THREE.DirectionalLight(0xffd0c8, 1.0); rim2.position.set(5, -1, -3); scene.add(rim2);
   const pivot = new THREE.Group(); scene.add(pivot);
@@ -481,6 +481,11 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   const fit = o => { const b = new THREE.Box3().setFromObject(o), s3 = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), s = 2.85 / Math.max(s3.y, s3.x * .9, s3.z); o.scale.setScalar(s); o.position.sub(c.multiplyScalar(s)); };
   const onLoad = g => { const m = g.scene; fit(m); pivot.add(m); if (g.animations && g.animations.length) { mixer = new THREE.AnimationMixer(m); g.animations.forEach(a => mixer.clipAction(a).play()); } box.classList.add('loaded'); };
   const fallback = () => { const geo = new THREE.IcosahedronGeometry(1.1, 1), g = new THREE.Group(); g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xc32f35, metalness: .3, roughness: .35 }))); g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x3f2327, wireframe: true, transparent: true, opacity: .3 }))); pivot.add(g); box.classList.add('loaded'); };
+  /* 金属に映り込ませる部屋の環境。読めなくてもモデルは出る */
+  const env = document.createElement('script');
+  env.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js';
+  env.onload = () => { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), .04).texture; pm.dispose(); };
+  document.head.appendChild(env);
   const s = document.createElement('script');
   s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
   s.onload = () => {
