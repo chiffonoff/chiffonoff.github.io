@@ -40,13 +40,25 @@ const WORKS = [
     link: 'https://www.vivivit.com/works/1146945'
   },
   {
+    section: 'team', badge: 'TEAM / MODEL',
+    title: 'THE TINKER キャラクター・小物',
+    tags: ['3DCGモデル', 'キャラクターデザイン', 'Blender', 'Substance 3D Painter'],
+    text: '「THE TINKER」に登場するキャラクターと小物の3DCGモデル。',
+    imgs: [
+      'images/tinker-model-lunny.jpg', 'images/tinker-model-yudy.jpg', 'images/tinker-model-opside.jpg', 'images/tinker-model-4eye.jpg',
+      'images/tinker-model-kasiko.jpg', 'images/tinker-model-masy.jpg', 'images/tinker-model-ochakare.jpg', 'images/tinker-model-onna.jpg',
+      'images/tinker-model-wip8.jpg', 'images/tinker-model-wip9.jpg',
+      'images/tinker-prop-drumcan.jpg', 'images/tinker-prop-dumpster.jpg', 'images/tinker-prop-keyboard.jpg', 'images/tinker-prop-parasol.jpg'
+    ]
+  },
+  {
     section: 'team', badge: 'TEAM / ANIME',
     title: 'Liberator',
     tags: ['3DCGアニメーション', '3DCGモデル', 'キャラクターデザイン'],
     text: 'Bass（ロボット）とAzel（人間）のバトルアニメーションを3人のグループで制作しました。物語の企画から3人で行い、私は背景のモデリングとポスターの制作に力を入れました。',
     imgs: [
-      '3416677/6b39ceb2-af2f-47c9-9083-1509ca2c2f54.png', '3416731/d3c2aa0c-6eb4-4fb6-a822-e59235090c06.png',
-      '3416679/5ca5c0ad-1527-4050-be47-02be2ee40193.jpg', '3416697/7f2fc4f7-6973-4eba-b645-8e3c05d97916.png'
+      'images/liberator-1.jpg', 'images/liberator-2.jpg', 'images/liberator-3.jpg', 'images/liberator-4.jpg',
+      'images/liberator-poster.jpg'
     ],
     link: 'https://www.vivivit.com/works/1077850'
   },
@@ -59,8 +71,7 @@ const WORKS = [
     text: 'Blender と TouchDesigner を組み合わせたインタラクティブな映像作品。',
     youtube: 'CcpUdxYLpeQ',
     imgs: [
-      '3503482/d0e97dd5-d70a-4a60-b3d1-5ea182d2f7d0.png', '3503483/70f38400-d44f-4113-aefe-b3a37a2798ff.png',
-      '3503484/9311ad0d-9ca3-4461-8d80-0d1263b6bb06.png', '3503485/50c73013-4aa0-4185-a76d-fc02f6b5c922.png'
+      'images/phantom-signal-1.jpg', 'images/phantom-signal-2.jpg', 'images/phantom-signal-3.jpg', 'images/phantom-signal-4.jpg'
     ],
     link: 'https://www.vivivit.com/works/1139946'
   },
@@ -69,7 +80,10 @@ const WORKS = [
     title: 'Neon Vein',
     tags: ['3DCGモデル', 'Blender'],
     text: 'Blenderでネオンが光るサイバーパンクな路地裏を表現しました。光と影が映える配置にし、看板はすべてオリジナルで制作。水溜まりの反射や霧で、見ていてワクワクする作品に仕上げました。',
-    imgs: ['images/neon-vein.jpg'],
+    imgs: [
+      'images/neon-vein.jpg', 'images/neon-vein-2.jpg', 'images/neon-vein-3.jpg', 'images/neon-vein-4.jpg',
+      'images/neon-vein-5.jpg', 'images/neon-vein-sign.jpg'
+    ],
     link: 'https://www.vivivit.com/works/1016405'
   },
   {
@@ -78,8 +92,7 @@ const WORKS = [
     tags: ['3DCGモデル', 'オリジナルキャラクター'],
     text: 'オリジナルキャラクターの3DCGモデル。きれいなトポロジーを心がけ、髪はUVを整理したうえでノードでテクスチャを制作し、色やハイライトを値で調整できるようにしました。目はテクスチャペイントで色を重ね、どの角度からも美しく見えるよう工夫しています。',
     imgs: [
-      '3425781/a9714964-84f3-4adf-a9c2-1120a0980e41.jpg', '3323276/62882939-3d8d-41e0-93f7-74e8f732c027.png',
-      '3323278/eaa5d6d1-4ca1-4b49-b1bd-658472df5c06.png'
+      'images/cyan-iris-1.jpg', 'images/cyan-iris-2.jpg', 'images/cyan-iris-3.jpg'
     ],
     link: 'https://www.vivivit.com/works/1038137'
   },
@@ -89,8 +102,7 @@ const WORKS = [
     tags: ['グラフィック', '3DCGモデル', 'Blender', 'Photoshop'],
     text: '誰も見たことのない新しい東京。伝統的な和と近未来が融合した都市を描きました。和の要素として「花札」を選び、画像からネオン広告を自動生成する独自ノードを作って効率化。手前に2Dの雲を置き、被写界深度で視線を誘導しています。',
     imgs: [
-      'images/gentoukyo.jpg', '3397196/17262797-6b2b-40c9-ae1b-7246351014bb.png',
-      '3416669/f2c357ef-771b-4b1a-916a-26356a4291e0.png'
+      'images/gentoukyo.jpg', 'images/gentoukyo-hanafuda.jpg'
     ],
     link: 'https://www.vivivit.com/works/1050387'
   },
@@ -108,8 +120,8 @@ const WORKS = [
     tags: ['3DCGモデル', 'Blender', 'Substance 3D Painter', 'Photoshop'],
     text: '好きなバンドのベースを3DCGで再現しました。弦の太さやピックアップの金属部分、背面の細部までモデリング。Blenderでモデリング、Substance 3D Painterでテクスチャ、Photoshopでレタッチを行い、メープル材の質感と塗装の艶にこだわりました。',
     imgs: [
-      '3325880/e31f8249-2712-45b1-bcb4-ccc4ff6173e4.png', '3325889/1c736298-88c5-4374-8ab3-5fad82687350.png',
-      '3325902/7b72db4c-76ef-42b0-b52c-47b4cdbe95e6.png'
+      'images/bass-1.jpg', 'images/bass-2.jpg', 'images/bass-3.jpg', 'images/bass-4.jpg',
+      'images/bass-5.jpg', 'images/bass-6.jpg', 'images/bass-7.jpg'
     ],
     link: 'https://www.vivivit.com/works/1038957'
   },
@@ -119,8 +131,7 @@ const WORKS = [
     tags: ['グラフィック', '3DCGモデル'],
     text: 'ショッピングモールの構図を模倣して3DCG作品に落とし込みました。日常に潜む、通路が立体的に交差する魅力的な構図を写真で切り取り、新たな空間として作り上げています。',
     imgs: [
-      'images/nebula-library.jpg', '3277573/323438ed-d759-4669-b4cd-851aa1342b01.png',
-      '3277585/c0fd144d-9bba-4869-8d93-ece351566104.jpg'
+      'images/nebula-library.jpg', 'images/nebula-library-2.jpg', 'images/nebula-library-3.jpg'
     ],
     link: 'https://www.vivivit.com/works/1022572'
   },
@@ -139,6 +150,21 @@ const WORKS = [
     text: '『ヱヴァンゲリヲン新劇場版：Q』に登場するアヤナミ　レイ（仮称）のモデリングと背景を制作しました。プラグスーツのボディラインがきれいに見えるよう、トポロジーとリムライトを調整しています。',
     imgs: ['images/rei.jpg'],
     link: 'https://www.vivivit.com/works/1054016'
+  },
+  {
+    section: 'personal', badge: 'MOVIE',
+    title: 'TRUMP',
+    tags: ['3DCGアニメーション', 'Blender', 'After Effects', 'Photoshop'],
+    text: '街の中をトランプが飛び交う、アニメのような演出をつけた3DCGアニメーション。ビルのモデルはジオメトリーノードで並べ、写真から切り抜いたテクスチャを貼っています。トランプの動きを効果的に見せるカメラワークと、After Effectsでのアニメ風エフェクトにこだわりました。',
+    imgs: ['images/trump-1.jpg', 'images/trump-2.jpg', 'images/trump-3.jpg', 'images/trump-4.jpg'],
+    link: 'https://drive.google.com/file/d/18y5uVlJzRO7URRoH380Q1EgnFGskFEJr/view'
+  },
+  {
+    section: 'personal', badge: '3DCG',
+    title: 'Other Works',
+    tags: ['3DCGモデル', 'Blender'],
+    text: 'そのほかに制作した3DCG作品。',
+    imgs: ['images/other-castle.jpg', 'images/other-bar.jpg', 'images/other-kitchen.jpg', 'images/other-liminal.jpg']
   },
   {
     section: 'personal', badge: 'MOVIE',
@@ -183,8 +209,8 @@ const WORKS = [
     tags: ['デッサン', 'プロダクトデザイン', '立体'],
     text: 'プロダクトの接合部を100枚デッサンしました。',
     imgs: [
-      '3416657/5d49f556-f6bb-4519-9672-dc04d8e390c8.jpg', '3416645/f46a52cc-0e18-47e2-af6c-9b3a8099f028.jpg',
-      '3416642/db7e4d42-481a-44e2-adf8-dba125ae892c.jpg'
+      'images/dessin-1.jpg', 'images/dessin-2.jpg', 'images/dessin-3.jpg', 'images/dessin-4.jpg', 'images/dessin-5.jpg',
+      'images/dessin-6.jpg', 'images/dessin-7.jpg', 'images/dessin-8.jpg', 'images/dessin-9.jpg'
     ],
     link: 'https://www.vivivit.com/works/1077841'
   },
@@ -214,9 +240,9 @@ function thumbOf(w) {
 }
 
 /* ---- hero: random local work each visit ---- */
-const pool = WORKS.map((w, i) => ({ w, i })).filter(o => o.w.imgs && o.w.imgs.some(p => p.startsWith('images/')) && o.w.title !== '自己PR動画');
+const pool = WORKS.map((w, i) => ({ w, i })).filter(o => o.w.section !== 'other' && o.w.imgs && o.w.imgs.some(p => p.startsWith('images/')) && o.w.title !== '自己PR動画');
 /* 横長の画面には横長の作品、縦長の画面には縦長の作品を出して、切り抜きすぎないようにする */
-const LAND = /neon-vein|awakening-robot|nebula-library/, wide = matchMedia('(min-width: 901px)').matches;
+const LAND = /neon-vein|awakening-robot|nebula-library|liberator|phantom-signal|cyan-iris|bass|trump|tinker-model/, wide = matchMedia('(min-width: 901px)').matches;
 const fitPool = pool.filter(o => LAND.test(o.w.imgs.find(p => p.startsWith('images/'))) === wide);
 const pick = (fitPool.length ? fitPool : pool)[Math.floor(Math.random() * (fitPool.length || pool.length))];
 const heroSrc = pick.w.imgs.find(p => p.startsWith('images/'));
@@ -344,7 +370,7 @@ function openModal(i) {
   $('mtags').innerHTML = (w.tags || []).map(t => '<span>' + esc(t) + '</span>').join('');
   const L = [];
   if (w.youtube) L.push('<a href="https://youtu.be/' + esc(w.youtube) + '" target="_blank" rel="noopener">▶ YouTubeで見る</a>');
-  if (w.link) L.push('<a href="' + esc(w.link) + '" target="_blank" rel="noopener">ViViViTで詳しく見る ↗</a>');
+  if (w.link) L.push('<a href="' + esc(w.link) + '" target="_blank" rel="noopener">' + (w.link.includes('vivivit') ? 'ViViViTで詳しく見る ↗' : '動画を見る ↗') + '</a>');
   $('mlinks').innerHTML = L.join('');
   const T = [];
   if (w.youtube) T.push('<button type="button" data-idx="video" aria-label="動画"><img src="https://img.youtube.com/vi/' + esc(w.youtube) + '/default.jpg" alt=""><span>▶</span></button>');
