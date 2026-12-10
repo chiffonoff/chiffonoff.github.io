@@ -40,18 +40,6 @@ const WORKS = [
     link: 'https://www.vivivit.com/works/1146945'
   },
   {
-    section: 'team', badge: 'TEAM / MODEL',
-    title: 'THE TINKER キャラクター・小物',
-    tags: ['3DCGモデル', 'キャラクターデザイン', 'Blender', 'Substance 3D Painter'],
-    text: '「THE TINKER」に登場するキャラクターと小物の3DCGモデル。',
-    imgs: [
-      'images/tinker-model-lunny.jpg', 'images/tinker-model-yudy.jpg', 'images/tinker-model-opside.jpg', 'images/tinker-model-4eye.jpg',
-      'images/tinker-model-kasiko.jpg', 'images/tinker-model-masy.jpg', 'images/tinker-model-ochakare.jpg', 'images/tinker-model-onna.jpg',
-      'images/tinker-model-wip8.jpg', 'images/tinker-model-wip9.jpg',
-      'images/tinker-prop-drumcan.jpg', 'images/tinker-prop-dumpster.jpg', 'images/tinker-prop-keyboard.jpg', 'images/tinker-prop-parasol.jpg'
-    ]
-  },
-  {
     section: 'team', badge: 'TEAM / ANIME',
     title: 'Liberator',
     tags: ['3DCGアニメーション', '3DCGモデル', 'キャラクターデザイン'],
@@ -153,21 +141,6 @@ const WORKS = [
   },
   {
     section: 'personal', badge: 'MOVIE',
-    title: 'TRUMP',
-    tags: ['3DCGアニメーション', 'Blender', 'After Effects', 'Photoshop'],
-    text: '街の中をトランプが飛び交う、アニメのような演出をつけた3DCGアニメーション。ビルのモデルはジオメトリーノードで並べ、写真から切り抜いたテクスチャを貼っています。トランプの動きを効果的に見せるカメラワークと、After Effectsでのアニメ風エフェクトにこだわりました。',
-    imgs: ['images/trump-1.jpg', 'images/trump-2.jpg', 'images/trump-3.jpg', 'images/trump-4.jpg'],
-    link: 'https://drive.google.com/file/d/18y5uVlJzRO7URRoH380Q1EgnFGskFEJr/view'
-  },
-  {
-    section: 'personal', badge: '3DCG',
-    title: 'Other Works',
-    tags: ['3DCGモデル', 'Blender'],
-    text: 'そのほかに制作した3DCG作品。',
-    imgs: ['images/other-castle.jpg', 'images/other-bar.jpg', 'images/other-kitchen.jpg', 'images/other-liminal.jpg']
-  },
-  {
-    section: 'personal', badge: 'MOVIE',
     title: 'boxel',
     tags: ['3DCGモデル', '3Dエフェクト', '空間デザイン'],
     text: '3DCGによる空間デザインの映像作品。',
@@ -242,7 +215,7 @@ function thumbOf(w) {
 /* ---- hero: random local work each visit ---- */
 const pool = WORKS.map((w, i) => ({ w, i })).filter(o => o.w.section !== 'other' && o.w.imgs && o.w.imgs.some(p => p.startsWith('images/')) && o.w.title !== '自己PR動画');
 /* 横長の画面には横長の作品、縦長の画面には縦長の作品を出して、切り抜きすぎないようにする */
-const LAND = /neon-vein|awakening-robot|nebula-library|liberator|phantom-signal|cyan-iris|bass|trump|tinker-model/, wide = matchMedia('(min-width: 901px)').matches;
+const LAND = /neon-vein|awakening-robot|nebula-library|liberator|phantom-signal|cyan-iris|bass/, wide = matchMedia('(min-width: 901px)').matches;
 const fitPool = pool.filter(o => LAND.test(o.w.imgs.find(p => p.startsWith('images/'))) === wide);
 const pick = (fitPool.length ? fitPool : pool)[Math.floor(Math.random() * (fitPool.length || pool.length))];
 const heroSrc = pick.w.imgs.find(p => p.startsWith('images/'));
