@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Works — Junpei Kobayashi</title>
+<meta name="description" content="3DCG・ゲーム・グラフィックを制作する小林純平のポートフォリオ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&family=Rajdhani:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="transition.js"></script>
+<!-- 閲覧数の計測（GoatCounter：Cookie を使わない。localhost では数えない） -->
+<script data-goatcounter="https://shek.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="index.html">JK<i>/</i>WORKS</a>
+  <nav aria-label="メイン">
+    <a href="#works" data-s="works">WORKS</a>
+    <a href="#about" data-s="about">ABOUT</a>
+    <a href="#contact" data-s="contact">CONTACT</a>
+  </nav>
+  <a class="hire" href="#contact">HIRE ME →</a>
+</header>
+
+<main>
+<section class="sec grid-cream" id="about">
+  <div class="wrap">
+    <div class="head reveal"><h2>ABOUT</h2></div>
+    <div class="about">
+      <figure class="player reveal" style="margin:0">
+        <span class="p1">PLAYER 1</span>
+        <img src="img/me.webp" alt="小林純平" loading="lazy">
+        <figcaption><span>JUNPEI KOBAYASHI</span><span>LV.21</span></figcaption>
+      </figure>
+      <div class="reveal">
+        <p class="lead">3DCGを中心に、ゲーム・映像・グラフィックを制作。強みは<em>「誰にも譲れない世界観」</em>を形にすること。</p>
+        <p class="txt">誰しも好きなものや、好きな生き方があると思います。それを芯の通った独自の世界観として形に落とし込むのが、わたしのものづくりです。Blender でのモデリングとライティングを軸に、TouchDesigner を使ったインタラクティブな表現にも取り組んでいます。</p>
+        <dl class="facts">
+          <div><dt>EDUCATION</dt><dd>名古屋市立大学 芸術工学部<br>情報環境デザイン学科 3年</dd></div>
+          <div><dt>FIELD</dt><dd>3DCG / ゲーム / 映像 / グラフィック</dd></div>
+        </dl>
+        <h3 class="hand-h">CARDS <small>手札のツール</small></h3>
+        <div class="hand" id="hand"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec grid-red" id="works">
+  <div class="wrap">
+    <div class="head reveal"><h2>WORKS</h2></div>
+    <div class="row" data-sec="personal"><div class="row-h"><h3>PERSONAL WORKS <small>個人制作</small></h3><div class="arrows"><button type="button" aria-label="前へ" data-d="-1">←</button><button type="button" aria-label="次へ" data-d="1">→</button></div></div><div class="track" id="grid-personal"></div></div>
+    <div class="row" data-sec="team"><div class="row-h"><h3>TEAM WORKS <small>チーム制作</small></h3><div class="arrows"><button type="button" aria-label="前へ" data-d="-1">←</button><button type="button" aria-label="次へ" data-d="1">→</button></div></div><div class="track" id="grid-team"></div></div>
+    <div class="row" data-sec="other"><div class="row-h"><h3>OTHER WORKS <small>ロゴ・ドローイング・グラフィック</small></h3><div class="arrows"><button type="button" aria-label="前へ" data-d="-1">←</button><button type="button" aria-label="次へ" data-d="1">→</button></div></div><div class="track" id="grid-other"></div></div>
+  </div>
+</section>
+
+
+
+<section class="sec contact" id="contact">
+  <div class="wrap">
+    <div class="head reveal"><h2>CONTACT</h2></div>
+    <form class="form reveal" id="cform" novalidate>
+      <label>NAME お名前<input name="name" autocomplete="name" required></label>
+      <label>EMAIL メールアドレス<input name="email" type="email" autocomplete="email" required></label>
+      <label class="full">MESSAGE メッセージ<textarea name="message" required placeholder="お仕事のご依頼、コラボのお誘い、作品の感想など"></textarea></label>
+      <button class="send" type="submit">SEND →</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+    <nav class="sns reveal" id="sns" aria-label="SNS・ショップ" hidden></nav>
+  </div>
+</section>
+</main>
+
+<footer class="foot grid-red">
+  <b>THANK YOU FOR PLAYING</b>
+  <a href="index.html" id="toTitle">BACK TO TITLE ↑</a>
+  <small>© 2026 JUNPEI KOBAYASHI</small>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="mbox">
+    <button class="mclose" id="mclose" type="button" aria-label="閉じる">×</button>
+    <div class="mmedia" id="mmedia"><img id="mimg" alt=""><div class="mthumbs" id="mthumbs"></div></div>
+    <div class="minfo"><span class="badge" id="mbadge"></span><h3 id="mtitle"></h3><div class="mtags" id="mtags"></div><p id="mtext"></p><div class="mlinks" id="mlinks"></div></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
