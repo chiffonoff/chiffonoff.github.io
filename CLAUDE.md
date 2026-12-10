@@ -17,7 +17,9 @@ GitHub Pages（https://chiffonoff.github.io）で公開しています。リポ�
 - main.html：ABOUT・WORKS・CONTACT を1ページにまとめたもの
 - style.css / script.js：2ページ共通。作品データ（WORKS）、ツールカード（ITEMS）、送り先（CONTACT_TO）、SNSリンク（SNS）は script.js の先頭近く
 - transition.js：ページ移動の演出
-- model.glb：パッケージの中の3Dモデル（index.html と同じ階層）。file:// で開くと fetch できず表示されないので、確認はローカルサーバー（python3 -m http.server 8123）で
+- models/：パッケージの中の3Dモデル。THE TINKER の8体（4ngel・amber・charoa・chura・lunny・opside・raz・yudy の .glb）。トップを開くたびに1体をランダムで出し、パッケージのキャラ名もそれに合わせる（script.js の CHARS）
+- model.glb：models/ が読めなかったときの予備（旧 YUDY、色が欠けている版）。file:// で開くと fetch できず表示されないので、確認はローカルサーバー（python3 -m http.server 8123）で
+- tools/bake_web.py：3Dモデルの書き出しスクリプト（下の「3Dモデルの作り方」）
 - img/：作品画像（webp）。作品データの 'images/xxx.jpg' は自動で img/xxx.webp に読み替えている
 
 ### 決まったこと
@@ -35,12 +37,13 @@ GitHub Pages（https://chiffonoff.github.io）で公開しています。リポ�
 - お問い合わせ：FormSubmit（送り先は script.js の CONTACT_TO）。有効化は送信元のサイトごとに1回必要。localhost:8123 は有効化済み。chiffonoff.github.io からはまだ（公開ページから1回送ると有効化メールが届く）
 - 閲覧数：GoatCounter（https://shek.goatcounter.com）。index.html と main.html の head に計測コードあり。localhost では数えない
 
+### 3Dモデルの作り方（2026-12-10 に8体とも作成済み）
+- 元データ：デスクトップの C:\Users\Admin\Documents\卓展2026\Takuten2026_TheTinker_AllCaracters_Rigged_v2\Takuten2026_TheTinker_AllCaracters_Rigged_v2\Character の ○○_Rigged.blend（テクスチャは .blend に埋め込み済み）
+- 元の .blend は絶対に上書きしない。スクリプトは開いた直後に同じフォルダへ ○○_web.blend として別名保存し、以降はそちらだけ保存する。元のマテリアルも _web.blend の中に手つかずで残る
+- やっていること：見えている部品をポーズ・モディファイア適用済みで1つにまとめ、新しいUVを作り、Cycles で色（ディフューズの色）と発光を 1024px の画像にベイク → JPEG 入りの glb に書き出し（リグ・アニメなし、Tポーズ）
+- レイヤーウェイト（見る角度で色が変わる）はベイクできないので、Facing=0.4 / Fresnel=0.3 の固定値で近い色にしている。金属は Web では黒くなるので金属度 0 にしている
+- 作り直すとき：`"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" -b <○○_Rigged.blend> --python tools/bake_web.py -- models/<名前>.glb 1024`
+
 ### 残っていること
-- **3Dモデルを THE TINKER のキャラ8体にする（次にやること）**
-  - 元データ：デスクトップの OneDrive にある「卓展2026」フォルダの中の Takuten2026_TheTinker_AllCaracters_Rigged_v2\Character（キャラ1体ずつ別の .blend、リグ付き）
-  - 色を Blender のノードで作っているので、そのまま glb に書き出すと色が消える（今の model.glb は手足が白、缶がほぼ黒になっている）。ノードの見た目を画像テクスチャにベイクしてから書き出す
-  - 元の .blend は絶対に上書きしない。ベイク用は別名のコピー（例：○○_web.blend）を作ってそこで作業し、元のノードはあとから触れるように残す
-  - 書き出した glb はこのリポジトリの models/ に置く。トップを開くたびに8体から1体をランダムで表示し、パッケージのキャラ名（今は「YUDY」固定）も表示中のキャラに合わせる。読み込めなかったときは今の model.glb を出す
-  - Blender はコマンドラインから動かせる（blender -b ファイル.blend --python スクリプト.py）。書き出し後はローカルサーバーで表示と色を確認してから push
 - 公開ページのフォームの有効化（上記）
 - 必要なら CONTACT_TO を FormSubmit のランダムな文字列に差し替えて、アドレスをソースから隠す（まだ私が決めていない）

@@ -485,8 +485,12 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
   s.onload = () => {
     const loader = new THREE.GLTFLoader();
-    /* model.glb を優先し、なければ model.txt（base64）を読む */
-    fetch('model.glb').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    /* THE TINKER の8体から1体をランダムに。読めなければ model.glb（YUDY）、次に model.txt（base64） */
+    const CHARS = ['4ngel', 'amber', 'charoa', 'chura', 'lunny', 'opside', 'raz', 'yudy'];
+    const pick = CHARS[Math.floor(Math.random() * CHARS.length)], nameEl = document.querySelector('.ph1 b');
+    const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
+    get('models/' + pick + '.glb').then(b => { if (nameEl) nameEl.textContent = pick.toUpperCase(); return b; })
+      .catch(() => get('model.glb'))
       .catch(() => fetch('model.txt').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(b64 => { const bin = atob(b64.trim()), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); return u.buffer; }))
       .then(buf => loader.parse(buf, '', onLoad, err => { console.warn(err); fallback(); }))
       .catch(err => { console.warn(err); fallback(); });
