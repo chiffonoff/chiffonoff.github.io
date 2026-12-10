@@ -479,7 +479,30 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   const pivot = new THREE.Group(); scene.add(pivot);
   let mixer = null;
   const fit = o => { const b = new THREE.Box3().setFromObject(o), s3 = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), s = 2.85 / Math.max(s3.y, s3.x * .9, s3.z); o.scale.setScalar(s); o.position.sub(c.multiplyScalar(s)); };
-  const onLoad = g => { const m = g.scene; fit(m); pivot.add(m); if (g.animations && g.animations.length) { mixer = new THREE.AnimationMixer(m); g.animations.forEach(a => mixer.clipAction(a).play()); } box.classList.add('loaded'); };
+  /* 素体：Blender の「レイヤーウェイト(Facing) → カラーランプ」をそのまま計算する（値は tools/bake_web.py が glb に入れる） */
+  const ramp = mat => {
+    let r; try { r = JSON.parse(mat.userData.tinker_ramp); } catch (e) { return; }
+    const st = r.stops.slice(0, 8), S = [];
+    for (let i = 0; i < 8; i++) { const p = st[Math.min(i, st.length - 1)]; S.push(new THREE.Vector4(p[0], p[1], p[2], p[3])); }
+    const bl = Math.min(Math.max(r.blend, 0), 1 - 1e-5);
+    // shortcut: "fresnel" mode is treated like facing; all 8 characters use facing
+    mat.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, { rS: { value: S }, rN: { value: st.length }, rI: { value: { EASE: 1, CONSTANT: 2 }[r.interp] || 0 },
+        rP: { value: bl < .5 ? 2 * bl : .5 / (1 - bl) }, rE: { value: r.emit }, rBase: { value: r.base ? 1 : 0 } });
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform vec4 rS[8]; uniform int rN; uniform int rI; uniform float rP, rE, rBase;
+vec3 rampAt(float t) { vec3 c = rS[0].yzw;
+  for (int i = 1; i < 8; i++) { if (i >= rN) break; vec4 a = rS[i - 1], b = rS[i];
+    if (t >= b.x) { c = b.yzw; continue; }
+    if (t > a.x) { float f = (t - a.x) / max(b.x - a.x, 1e-5); if (rI == 1) f = f * f * (3. - 2. * f); if (rI == 2) f = 0.; c = mix(a.yzw, b.yzw, f); }
+    break; }
+  return c; }`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+vec3 rc = rampAt(1. - pow(abs(dot(normalize(vViewPosition), normal)), rP));
+diffuseColor.rgb = rc * rBase; totalEmissiveRadiance = rc * rE;`);
+    };
+    mat.needsUpdate = true;
+  };
+  const onLoad = g => { const m = g.scene; m.traverse(o => { if (o.material && o.material.userData.tinker_ramp) ramp(o.material); }); fit(m); pivot.add(m); if (g.animations && g.animations.length) { mixer = new THREE.AnimationMixer(m); g.animations.forEach(a => mixer.clipAction(a).play()); } box.classList.add('loaded'); };
   const fallback = () => { const geo = new THREE.IcosahedronGeometry(1.1, 1), g = new THREE.Group(); g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xc32f35, metalness: .3, roughness: .35 }))); g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x3f2327, wireframe: true, transparent: true, opacity: .3 }))); pivot.add(g); box.classList.add('loaded'); };
   /* 金属に映り込ませる部屋の環境。読めなくてもモデルは出る */
   const env = document.createElement('script');

@@ -46,13 +46,49 @@ for im in bpy.data.images:
 # ---- collect visible, rendered, material-bearing objects as posed meshes ----
 dg = bpy.context.evaluated_depsgraph_get()
 coll = bpy.data.collections.new("WEB_BAKE"); bpy.context.scene.collection.children.link(coll)
-prep, metal_src = {}, {}
+prep, metal_src, ramps = {}, {}, {}
+
+def ramp_info(m):
+    """Skin-style material: Layer Weight -> Color Ramp -> the shader on the output.
+    Returns what the web page needs to redo it live (script.js), or None."""
+    nt = m.node_tree if m else None
+    if not nt:
+        return None
+    out = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output), None)
+    sh = out.inputs["Surface"].links[0].from_node if out and out.inputs["Surface"].links else None
+    if not sh or sh.type not in ('BSDF_PRINCIPLED', 'EMISSION'):
+        return None
+    for r in nt.nodes:
+        if r.type != 'VALTORGB' or not r.inputs[0].links:
+            continue
+        lw = r.inputs[0].links[0]
+        if lw.from_node.type != 'LAYER_WEIGHT':
+            continue
+        to = {l.to_socket.name for l in r.outputs[0].links if l.to_node == sh}
+        if not to:
+            continue
+        cr = r.color_ramp
+        if sh.type == 'EMISSION':
+            base, emit = False, sh.inputs["Strength"].default_value
+        else:
+            base = "Base Color" in to
+            emit = sh.inputs["Emission Strength"].default_value if "Emission Color" in to else 0.0
+        return {"mode": lw.from_socket.name.lower(), "blend": round(lw.from_node.inputs["Blend"].default_value, 4),
+                "interp": cr.interpolation, "base": base, "emit": round(emit, 4),
+                "rough": round(sh.inputs["Roughness"].default_value, 3) if "Roughness" in sh.inputs else 1.0,
+                "stops": [[round(e.position, 4), *[round(x, 4) for x in e.color[:3]]] for e in cr.elements],
+                "mid": list(cr.evaluate(0.5)[:3])}
+    return None
+
 def prep_mat(m):
     if m is None:
         return None
     if m.name in prep:
         return prep[m.name]
     c = m.copy(); c.name = m.name + "_bakeprep"; prep[m.name] = c
+    info = ramp_info(m)
+    if info:
+        ramps[c] = info
     nt = c.node_tree
     for n in list(nt.nodes):
         if n.type == 'BSDF_PRINCIPLED':
@@ -105,9 +141,22 @@ obj.name = char + "_web"
 me = obj.data
 me.uv_layers["src"].active_render = True
 uv = me.uv_layers.new(name="bake"); me.uv_layers.active = uv
-bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+# skin (ramp) faces are drawn live on the page, so only the other faces get atlas space
+skin_idx = {i for i, s in enumerate(obj.material_slots) if s.material in ramps}
+for p in me.polygons:
+    p.select = p.material_index not in skin_idx
+print("RAMPS", {m.name: i["mode"] for m, i in ramps.items()})
+bpy.ops.object.mode_set(mode='EDIT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.004)
 bpy.ops.object.mode_set(mode='OBJECT')
+# zero-area UVs: the bake writes nothing for these faces (bulk write: per-loop access crashes Blender 5.1)
+uv = me.uv_layers["bake"]  # re-fetch: the old reference is stale after leaving edit mode
+uvbuf = [0.0] * (2 * len(me.loops)); uv.uv.foreach_get("vector", uvbuf)
+for p in me.polygons:
+    if p.material_index in skin_idx:
+        for li in p.loop_indices:
+            uvbuf[2 * li] = uvbuf[2 * li + 1] = 0.0
+uv.uv.foreach_set("vector", uvbuf)
 
 # ---- bake ----
 sc = bpy.context.scene
@@ -179,7 +228,21 @@ if has_emi:
     te = nt.nodes.new("ShaderNodeTexImage"); te.image = emi
     nt.links.new(te.outputs["Color"], b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = 1.0
-me.materials.clear(); me.materials.append(fm)
+import json
+rmats = {}
+for i, s in enumerate(obj.material_slots):
+    m = s.material
+    if m in ramps:
+        if m not in rmats:  # plain colour for any viewer; script.js reads "tinker_ramp" and redoes the ramp
+            info = ramps[m]
+            rm = bpy.data.materials.new(m.name.replace("_bakeprep", "") + "_ramp"); rm.use_nodes = True
+            rb = next(n for n in rm.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+            rb.inputs["Base Color"].default_value = (*info["mid"], 1); rb.inputs["Roughness"].default_value = info["rough"]
+            rm["tinker_ramp"] = json.dumps({k: v for k, v in info.items() if k != "mid"})
+            rmats[m] = rm
+        me.materials[i] = rmats[m]
+    else:
+        me.materials[i] = fm
 for l in [l for l in me.uv_layers if l.name != "bake"]:
     me.uv_layers.remove(l)
 
@@ -189,5 +252,5 @@ for o in bpy.context.view_layer.objects:
     o.select_set(o == obj)
 bpy.ops.export_scene.gltf(filepath=OUT_GLB, export_format='GLB', use_selection=True,
                           export_image_format='JPEG', export_animations=False, export_skins=False,
-                          export_morph=False, export_yup=True)
+                          export_morph=False, export_yup=True, export_extras=True)
 print("DONE", OUT_GLB, os.path.getsize(OUT_GLB))
