@@ -1,6 +1,6 @@
 {
 /* ===== 連絡先：フォームの送り先メールアドレスをここに入れてください（FormSubmit で届きます） ===== */
-const CONTACT_TO = "chiffonoff@gmail.com";
+const CONTACT_TO = "b77e149f4f852a73fc33c6c7420860cd"; /* FormSubmit のランダム文字列（Gmail アドレスの代わり。ソースにアドレスを出さないため） */
 
 /* ===== CONTACT の下に出すリンク：URL を入れたものだけ表示されます（空のままなら出ません） ===== */
 const SNS = [
