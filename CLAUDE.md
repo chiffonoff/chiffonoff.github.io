@@ -48,6 +48,11 @@ GitHub Pages（https://chiffonoff.github.io）で公開しています。リポ�
     - 元の .blend は開くだけ。同じフォルダに ○○_web.blend（元ノードはつながずに残す）と ○○_web_bake.png を作る
     - サイトの three.js (r128) は2番目の UV を使えないので、glb はベイク用 UV（BakeUV）だけで書き出す。今の model.glb の色が崩れている原因の一つもこれ
     - 「注意：色の元が見つからず」と出たマテリアルは、ノードグループ等でたどれなかったもの。見た目を確認して必要ならスクリプトを直す
-  - 次：デスクトップで8体ぶん実行 → ローカルサーバーで色を確認 → models/ を push
+  - 【2026-12-10 済】8体まとめて実行するスクリプト tools/bake_all.py（偽の Blender で動作確認済み。本物ではまだ）
+    - 使い方：python tools/bake_all.py "…\Takuten2026_TheTinker_AllCaracters_Rigged_v2\Character"（まず --dry-run でどの .blend を使うか確認）
+    - ファイル名にキャラ名（lunny, yudy …）を含む .blend を探す。候補が複数なら --use raz=パス.blend で指定。Blender が PATH に無ければ --blender で指定
+    - 最後に「できた／失敗／見つからず／注意」の一覧が出る。一部だけやり直すときは --only yudy,raz
+  - 次：デスクトップで bake_all.py を実行 → ローカルサーバーで色を確認 → models/ を push
+  - クラウドのセッションからはデスクトップのファイルに届かないので、この作業はデスクトップの Claude（Claude Desktop アプリ）でやる
 - 公開ページのフォームの有効化（上記）
 - 必要なら CONTACT_TO を FormSubmit のランダムな文字列に差し替えて、アドレスをソースから隠す（まだ私が決めていない）
